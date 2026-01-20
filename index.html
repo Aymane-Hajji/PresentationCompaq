@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قصة صعود وسقوط Compaq</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden; /* Prevent scrolling, handle via slides */
+            background-color: #F8FAFC; /* Slate-50 */
+        }
+        
+        .slide-enter-active,
+        .slide-leave-active {
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .slide-enter-from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .slide-leave-to {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        /* Custom Utilities for Projector Visibility */
+        .projector-text {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 3s ease-out forwards;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" class="h-screen w-full flex flex-col relative">
+
+        <!-- Progress Bar (Subtle) -->
+        <div class="w-full h-1 bg-slate-200 fixed top-0 left-0 z-50">
+            <div class="h-full bg-blue-600 transition-all duration-500" :style="{ width: progressPercentage + '%' }"></div>
+        </div>
+
+        <!-- Main Slide Container -->
+        <main class="flex-grow flex items-center justify-center p-8 md:p-16 relative">
+            <transition name="slide" mode="out-in" @enter="onTransitionEnter">
+                
+                <!-- 1. Introduction -->
+                <div v-if="currentSlide === 0" key="0" class="text-center max-w-4xl w-full">
+                    <div class="mb-12 flex justify-center gap-8 opacity-80">
+                        <i data-lucide="building-2" class="w-24 h-24 text-slate-400"></i>
+                        <span class="text-4xl font-bold text-slate-300 flex items-center">VS</span>
+                        <i data-lucide="building" class="w-24 h-24 text-slate-400"></i>
+                    </div>
+                    <h1 class="text-6xl md:text-8xl font-black mb-6 text-slate-900 tracking-tight">صمت العمالقة</h1>
+                    <div class="flex justify-center gap-12 mt-12 text-2xl md:text-3xl font-light text-slate-500">
+                        <span>القمة</span>
+                        <span class="text-blue-500">•</span>
+                        <span>الغرور</span>
+                        <span class="text-blue-500">•</span>
+                        <span>الهيمنة</span>
+                    </div>
+                </div>
+
+                <!-- 2. Birth -->
+                <div v-else-if="currentSlide === 1" key="1" class="text-center w-full">
+                    <div class="bg-white shadow-xl rounded-lg p-12 max-w-2xl mx-auto transform rotate-1 border border-slate-100">
+                        <i data-lucide="pen-tool" class="w-16 h-16 text-blue-600 mx-auto mb-6"></i>
+                        <h2 class="text-4xl font-bold mb-4">فكرة على منديل</h2>
+                        <p class="text-xl text-slate-400">رود - كانيون - هاريس</p>
+                    </div>
+                    <div class="mt-16 flex items-center justify-center gap-4">
+                        <span class="text-4xl font-bold text-slate-300">1982</span>
+                        <div class="w-32 h-1 bg-slate-300 rounded"></div>
+                        <span class="text-4xl font-bold text-blue-600">1983</span>
+                    </div>
+                    <div class="mt-8 text-2xl text-slate-600">مخاطرة • ثورة</div>
+                </div>
+
+                <!-- 3. The Enemy: IBM -->
+                <div v-else-if="currentSlide === 2" key="2" class="w-full max-w-5xl">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-12">
+                        <!-- IBM -->
+                        <div class="flex-1 text-center opacity-40">
+                            <i data-lucide="server" class="w-48 h-48 mx-auto text-slate-800 mb-6"></i>
+                            <h2 class="text-5xl font-black mb-2">IBM</h2>
+                            <p class="text-2xl">الاحتكار • البطء</p>
+                        </div>
+                        
+                        <div class="text-4xl font-bold text-red-500">VS</div>
+
+                        <!-- Compaq -->
+                        <div class="flex-1 text-center scale-110 transform">
+                            <i data-lucide="cpu" class="w-32 h-32 mx-auto text-blue-600 mb-6"></i>
+                            <h2 class="text-5xl font-black mb-2 text-blue-800">Compaq</h2>
+                            <p class="text-2xl text-blue-600">السرعة • الجرأة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Breakthrough -->
+                <div v-else-if="currentSlide === 3" key="3" class="text-center w-full">
+                    <h2 class="text-5xl font-bold mb-16 text-slate-800">الهندسة العكسية</h2>
+                    <div class="flex items-center justify-center gap-8 max-w-4xl mx-auto">
+                        <div class="bg-slate-200 p-8 rounded-lg text-xl font-bold text-slate-500">كود IBM</div>
+                        <i data-lucide="arrow-left" class="w-12 h-12 text-slate-400"></i>
+                        <div class="border-4 border-dashed border-blue-500 p-8 rounded-lg">
+                            <i data-lucide="eye" class="w-12 h-12 mx-auto text-blue-500 mb-2"></i>
+                            <span class="text-xl font-bold text-blue-800">غرفة نظيفة</span>
+                        </div>
+                        <i data-lucide="arrow-left" class="w-12 h-12 text-slate-400"></i>
+                        <div class="bg-blue-600 text-white p-8 rounded-lg text-xl font-bold shadow-lg">BIOS متوافق</div>
+                    </div>
+                    <p class="mt-12 text-3xl font-light text-slate-500">ذكاء قانوني</p>
+                </div>
+
+                <!-- 5. Explosion (Numbers) -->
+                <div v-else-if="currentSlide === 4" key="4" class="text-center w-full">
+                    <h2 class="text-3xl text-slate-400 mb-12 font-bold uppercase tracking-widest">السنة الأولى</h2>
+                    <div class="flex flex-col md:flex-row justify-center gap-16 md:gap-32">
+                        <div>
+                            <div class="text-7xl md:text-9xl font-black text-blue-700 mb-2 tabular-nums">
+                                $<span ref="revCount">111</span>M
+                            </div>
+                            <p class="text-2xl text-slate-500">إيرادات</p>
+                        </div>
+                        <div>
+                            <div class="text-7xl md:text-9xl font-black text-slate-700 mb-2 tabular-nums">
+                                <span ref="unitCount">53</span>K
+                            </div>
+                            <p class="text-2xl text-slate-500">جهاز مباع</p>
+                        </div>
+                    </div>
+                    <div class="mt-16 bg-green-100 text-green-800 inline-block px-8 py-4 rounded-full text-2xl font-bold">
+                        نجاح تاريخي غير مسبوق
+                    </div>
+                </div>
+
+                <!-- 6. Golden Cage -->
+                <div v-else-if="currentSlide === 5" key="5" class="text-center">
+                    <div class="relative inline-block">
+                        <i data-lucide="gem" class="w-40 h-40 text-yellow-500 mx-auto opacity-80"></i>
+                        <div class="absolute -top-4 -right-4 bg-red-500 text-white text-xl font-bold px-4 py-2 rounded-full transform rotate-12">
+                            $$$ مرتفع
+                        </div>
+                    </div>
+                    <h2 class="text-6xl font-bold mt-8 mb-4 text-slate-800">فخ الجودة</h2>
+                    <p class="text-3xl text-slate-500 font-light mt-6">عندما يصبح التميز... عناداً</p>
+                </div>
+
+                <!-- 7. The Coup -->
+                <div v-else-if="currentSlide === 6" key="6" class="w-full h-full flex">
+                    <div class="w-1/2 bg-slate-100 flex flex-col items-center justify-center p-8 border-l-4 border-white">
+                        <i data-lucide="user" class="w-32 h-32 text-slate-400 mb-6"></i>
+                        <h3 class="text-4xl font-bold text-slate-600">المؤسس</h3>
+                        <p class="text-xl mt-4 text-slate-400">العاطفة • الهندسة</p>
+                    </div>
+                    <div class="w-1/2 bg-slate-800 flex flex-col items-center justify-center p-8 text-white">
+                        <i data-lucide="users" class="w-32 h-32 text-slate-400 mb-6"></i>
+                        <h3 class="text-4xl font-bold">مجلس الإدارة</h3>
+                        <p class="text-xl mt-4 text-slate-400">الأرقام • الواقع</p>
+                    </div>
+                </div>
+
+                <!-- 8. Hidden Enemy: Dell -->
+                <div v-else-if="currentSlide === 7" key="7" class="text-center w-full">
+                    <h2 class="text-5xl font-bold mb-16 text-slate-800">العدو الخفي</h2>
+                    <div class="flex items-center justify-center gap-20">
+                        <div class="text-center opacity-30">
+                            <i data-lucide="factory" class="w-32 h-32 mx-auto text-slate-600 mb-4"></i>
+                            <p class="text-xl line-through decoration-red-500 decoration-4">مخازن</p>
+                            <p class="text-xl line-through decoration-red-500 decoration-4">وسطاء</p>
+                        </div>
+                        <div class="w-1 bg-slate-300 h-40"></div>
+                        <div class="text-center transform scale-125">
+                            <i data-lucide="phone-call" class="w-32 h-32 mx-auto text-green-600 mb-4"></i>
+                            <h3 class="text-3xl font-bold text-green-700">مباشر للعميل</h3>
+                            <p class="text-xl text-green-600 mt-2">Just-in-Time</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. The Fall -->
+                <div v-else-if="currentSlide === 8" key="8" class="w-full max-w-4xl">
+                    <h2 class="text-5xl font-bold mb-8 text-red-600 text-center">السقوط الحر</h2>
+                    
+                    <!-- SVG Chart -->
+                    <div class="relative h-64 w-full bg-white border-b-2 border-l-2 border-slate-200 p-4">
+                        <svg viewBox="0 0 100 50" class="w-full h-full overflow-visible">
+                            <!-- Trend Line -->
+                            <path d="M0,10 Q25,5 40,20 T100,45" fill="none" stroke="#EF4444" stroke-width="2" class="chart-line" />
+                            <!-- Points -->
+                            <circle cx="0" cy="10" r="1" class="fill-slate-400" />
+                            <circle cx="40" cy="20" r="1" class="fill-slate-400" />
+                            <circle cx="100" cy="45" r="2" class="fill-red-600 animate-pulse" />
+                        </svg>
+                        <div class="absolute bottom-0 right-0 text-red-600 font-bold translate-y-8">1991+</div>
+                        <div class="absolute top-0 left-0 text-slate-400 font-bold -translate-y-6">1986</div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-12 text-2xl font-bold text-slate-500">
+                        <span>مخزون قاتل</span>
+                        <span>توسع أعمى</span>
+                        <span>شراء DEC</span>
+                    </div>
+                </div>
+
+                <!-- 10. Conclusion/Lessons -->
+                <div v-else-if="currentSlide === 9" key="9" class="w-full max-w-5xl">
+                    <h2 class="text-4xl font-black text-center mb-12 text-slate-800">دروس من التاريخ</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div class="bg-white p-8 rounded-xl shadow-sm border-t-4 border-blue-500 text-center">
+                            <i data-lucide="shield-alert" class="w-12 h-12 mx-auto text-blue-500 mb-4"></i>
+                            <h3 class="text-2xl font-bold text-slate-800">التواضع</h3>
+                            <p class="text-sm text-slate-400 mt-2">الغرور يسبق السقوط</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-sm border-t-4 border-green-500 text-center">
+                            <i data-lucide="refresh-cw" class="w-12 h-12 mx-auto text-green-500 mb-4"></i>
+                            <h3 class="text-2xl font-bold text-slate-800">التكيف</h3>
+                            <p class="text-sm text-slate-400 mt-2">لا شيء يدوم</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-sm border-t-4 border-purple-500 text-center">
+                            <i data-lucide="users" class="w-12 h-12 mx-auto text-purple-500 mb-4"></i>
+                            <h3 class="text-2xl font-bold text-slate-800">الثقافة</h3>
+                            <p class="text-sm text-slate-400 mt-2">أهم من الاستراتيجية</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-sm border-t-4 border-orange-500 text-center">
+                            <i data-lucide="telescope" class="w-12 h-12 mx-auto text-orange-500 mb-4"></i>
+                            <h3 class="text-2xl font-bold text-slate-800">المستقبل</h3>
+                            <p class="text-sm text-slate-400 mt-2">لا يمكن نسخه</p>
+                        </div>
+                    </div>
+                </div>
+
+            </transition>
+        </main>
+
+        <!-- Navigation Controls (Bottom Right/Left) -->
+        <footer class="absolute bottom-0 w-full p-6 flex justify-between items-center text-slate-400 z-50">
+            <div class="flex gap-4">
+                <button @click="prev" class="p-2 hover:bg-slate-200 rounded-full transition" :disabled="currentSlide === 0" :class="{'opacity-30': currentSlide === 0}">
+                    <i data-lucide="chevron-right" class="w-8 h-8"></i>
+                </button>
+                <button @click="next" class="p-2 hover:bg-slate-200 rounded-full transition" :disabled="currentSlide === scenes.length - 1" :class="{'opacity-30': currentSlide === scenes.length - 1}">
+                    <i data-lucide="chevron-left" class="w-8 h-8"></i>
+                </button>
+            </div>
+            <div class="text-sm font-mono tracking-widest">
+                {{ currentSlide + 1 }} / {{ scenes.length }}
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted, nextTick } = Vue;
+
+        createApp({
+            setup() {
+                const currentSlide = ref(0);
+                const scenes = ref([
+                    'Intro', 'Birth', 'IBM', 'Breakthrough', 'Explosion', 
+                    'Cage', 'Coup', 'Dell', 'Fall', 'Conclusion'
+                ]);
+
+                // Refs for number animation
+                const revCount = ref(null);
+                const unitCount = ref(null);
+
+                const progressPercentage = computed(() => {
+                    return ((currentSlide.value + 1) / scenes.value.length) * 100;
+                });
+
+                const next = () => {
+                    if (currentSlide.value < scenes.value.length - 1) {
+                        currentSlide.value++;
+                    }
+                };
+
+                const prev = () => {
+                    if (currentSlide.value > 0) {
+                        currentSlide.value--;
+                    }
+                };
+
+                // Trigger icons refresh and animations when the new slide physically enters the DOM
+                const onTransitionEnter = () => {
+                    nextTick(() => {
+                        lucide.createIcons();
+                        if (currentSlide.value === 4) {
+                            animateNumbers();
+                        }
+                    });
+                };
+
+                const animateNumbers = () => {
+                    setTimeout(() => {
+                        // Animation logic placeholder
+                    }, 100);
+                };
+
+                onMounted(() => {
+                    lucide.createIcons(); // Initial load
+                    
+                    window.addEventListener('keydown', (e) => {
+                        if (e.key === 'ArrowLeft') next();
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') next();
+                        if (e.key === 'ArrowUp') prev();
+                    });
+                });
+
+                return {
+                    currentSlide,
+                    scenes,
+                    next,
+                    prev,
+                    progressPercentage,
+                    revCount,
+                    unitCount,
+                    onTransitionEnter
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
